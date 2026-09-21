@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Analítico · Motorista de App 2024</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --charcoal: #141414;
+    --panel: #1c1c1c;
+    --border: #2a2a2a;
+    --muted: #444;
+    --text-dim: #888;
+    --text: #d4d0c8;
+    --text-bright: #f0ece0;
+    --accent: #e8c547;
+    --accent2: #4fa3a5;
+    --accent3: #c25b56;
+    --accent4: #7eb67e;
+    --accent-dim: rgba(232,197,71,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .masthead {
+    border-bottom: 1px solid var(--border);
+    padding: 60px 64px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .masthead::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -60px;
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(232,197,71,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .masthead-label {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .masthead h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 7vw, 96px);
+    letter-spacing: 0.04em;
+    color: var(--text-bright);
+    line-height: 0.9;
+    margin-bottom: 24px;
+  }
+  .masthead h1 span { color: var(--accent); }
+  .masthead-meta {
+    display: flex; gap: 40px; flex-wrap: wrap;
+    font-size: 11px; color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+  .masthead-meta strong { color: var(--text); }
+
+  /* ── NAV ── */
+  .nav-strip {
+    border-bottom: 1px solid var(--border);
+    padding: 0 64px;
+    display: flex; gap: 0; overflow-x: auto;
+  }
+  .nav-strip a {
+    display: block; padding: 14px 20px;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-dim); text-decoration: none; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .nav-strip a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .report-body { padding: 56px 64px; max-width: 1300px; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 72px; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 16px;
+    margin-bottom: 28px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px; color: var(--accent); line-height: 1;
+    min-width: 48px;
+  }
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px; color: var(--text-bright);
+    font-style: italic;
+  }
+  .section-sub {
+    font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-top: 2px;
+  }
+
+  /* ── STAT GRID ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .stat-card {
+    background: var(--charcoal);
+    padding: 22px 20px;
+  }
+  .stat-label {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px; color: var(--text-bright); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-value.accent { color: var(--accent); }
+  .stat-value.green  { color: var(--accent4); }
+  .stat-value.red    { color: var(--accent3); }
+  .stat-value.blue   { color: var(--accent2); }
+  .stat-note { font-size: 10px; color: var(--text-dim); }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12px;
+  }
+  thead tr {
+    background: var(--panel);
+    border-bottom: 1px solid var(--accent);
+  }
+  th {
+    padding: 10px 14px; text-align: right;
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); font-weight: 500;
+    white-space: nowrap;
+  }
+  th:first-child { text-align: left; }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: rgba(232,197,71,0.04); }
+  td {
+    padding: 9px 14px; text-align: right;
+    color: var(--text);
+  }
+  td:first-child { text-align: left; color: var(--text-bright); }
+  .num-pos { color: var(--accent4); }
+  .num-neg { color: var(--accent3); }
+  .badge {
+    display: inline-block; padding: 2px 8px;
+    font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .badge-top { background: rgba(78,163,165,0.18); color: var(--accent2); }
+  .badge-bot { background: rgba(194,91,86,0.18); color: var(--accent3); }
+  .badge-ok  { background: rgba(126,182,126,0.18); color: var(--accent4); }
+  .badge-warn{ background: rgba(232,197,71,0.18); color: var(--accent); }
+  .badge-bad { background: rgba(194,91,86,0.18); color: var(--accent3); }
+
+  /* ── BAR ── */
+  .bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .bar-track {
+    flex: 1; height: 4px; background: var(--muted);
+    border-radius: 2px; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 2px; }
+  .bar-yellow { background: var(--accent); }
+  .bar-green  { background: var(--accent4); }
+  .bar-blue   { background: var(--accent2); }
+  .bar-red    { background: var(--accent3); }
+
+  /* ── INSIGHT CARDS ── */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2px; background: var(--border);
+  }
+  .insight-card {
+    background: var(--charcoal);
+    padding: 28px 24px;
+  }
+  .insight-tag {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .insight-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px; color: var(--text-bright);
+    margin-bottom: 10px;
+  }
+  .insight-body { font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+  .insight-body strong { color: var(--text); }
+  .insight-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; color: var(--accent);
+    line-height: 1; margin: 12px 0 4px;
+  }
+
+  /* ── PARETO ── */
+  .pareto-row {
+    display: grid; grid-template-columns: 90px 1fr 60px 60px 80px;
+    align-items: center; gap: 16px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .pareto-day { color: var(--text-bright); font-size: 12px; }
+  .pareto-pct { font-size: 11px; color: var(--text-dim); text-align: right; }
+  .pareto-acum { font-size: 11px; color: var(--accent2); text-align: right; }
+
+  /* ── RISK BOX ── */
+  .risk-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 28px 32px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px;
+  }
+  .risk-item-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .risk-item-val { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--text-bright); }
+
+  /* ── WHAT IF ── */
+  .whatif-row {
+    display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1fr 1fr;
+    align-items: center; gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .whatif-row > div { padding: 12px 16px; font-size: 12px; }
+  .whatif-row.head > div {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); background: var(--panel); padding: 10px 16px;
+  }
+  .whatif-row.atual { background: rgba(232,197,71,0.06); }
+  .whatif-scenario { color: var(--text-bright); }
+  .whatif-val { text-align: right; }
+  .delta { font-size: 10px; color: var(--accent4); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 64px;
+    font-size: 11px; color: var(--text-dim);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  footer strong { color: var(--text); }
+
+  @media (max-width: 768px) {
+    .masthead, .report-body, footer { padding-left: 24px; padding-right: 24px; }
+    .nav-strip { padding: 0 24px; }
+    .whatif-row { grid-template-columns: 1fr 1fr; }
+    .pareto-row { grid-template-columns: 70px 1fr 50px; }
+    .pareto-acum { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="masthead">
+  <div class="masthead-label">Projeto Uber · Análise Completa · 2024</div>
+  <h1>RELATÓRIO<br><span>ANALÍTICO</span></h1>
+  <div class="masthead-meta">
+    <div><strong>Período</strong> · Jan – Dez 2024</div>
+    <div><strong>Dias Trabalhados</strong> · 273</div>
+    <div><strong>Corridas</strong> · 3.823</div>
+    <div><strong>Receita Bruta</strong> · R$ 47.441,37</div>
+    <div><strong>Fonte</strong> · UBER.PUBLIC.PROJETO_UBER / Snowflake</div>
+  </div>
+</header>
+
+<nav class="nav-strip">
+  <a href="#kpi">KPIs Mensais</a>
+  <a href="#performance">Performance Op.</a>
+  <a href="#ranking">Ranking de Meses</a>
+  <a href="#mom">Crescimento MoM</a>
+  <a href="#diasemana">Dia da Semana</a>
+  <a href="#distancia">Sweet Spot</a>
+  <a href="#pareto">Pareto</a>
+  <a href="#risco">Risco Financeiro</a>
+  <a href="#whatif">Simulação What-If</a>
+  <a href="#insights">Conclusões</a>
+</nav>
+
+<div class="report-body">
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 0 — TOTAIS GERAIS
+  ═══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">00</span>
+      <div>
+        <div class="section-title">Visão Geral do Ano</div>
+        <div class="section-sub">Query 4 · Resumo Mensal Consolidado</div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Receita Bruta Total</div>
+        <div class="stat-value accent">R$ 47.441</div>
+        <div class="stat-note">Jan–Dez 2024</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Receita Líquida Total</div>
+        <div class="stat-value green">R$ 32.926</div>
+        <div class="stat-note">Após custo de combustível</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Custo Total Combustível</div>
+        <div class="stat-value red">R$ 14.514</div>
+        <div class="stat-note">~30,6% da receita bruta</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total de Corridas</div>
+        <div class="stat-value">3.823</div>
+        <div class="stat-note">273 dias trabalhados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ticket Médio</div>
+        <div class="stat-value blue">R$ 12,54</div>
+        <div class="stat-note">Média anual por corrida</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">KM Total Rodado</div>
+        <div class="stat-value">29.793 km</div>
+        <div class="stat-note">Média 109 km/dia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Receita Mensal Média</div>
+        <div class="stat-value accent">R$ 3.953</div>
+        <div class="stat-note">Bruta / 12 meses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Corridas / Dia (média)</div>
+        <div class="stat-value">14,0</div>
+        <div class="stat-note">Média ao longo do ano</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 1 — DASHBOARD EXECUTIVO MENSAL
+  ═══════════════════════════════════════ -->
+  <section class="section" id="kpi">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <div>
+        <div class="section-title">Dashboard Executivo Mensal</div>
+        <div class="section-sub">Query 8 · KPIs completos mês a mês</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Viagens</th>
+            <th>Dias</th>
+            <th>Viag./Dia</th>
+            <th>Rec. Bruta</th>
+            <th>Rec. Líquida</th>
+            <th>Custo Comb.</th>
+            <th>% Comb.</th>
+            <th>Ticket Méd.</th>
+            <th>KM</th>
+            <th>Horas</th>
+            <th>R$/Dia</th>
+            <th>R$/Hora</th>
+            <th>R$/KM</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Jan 2024</td><td>170</td><td>12</td><td>14,17</td><td>R$ 1.903,58</td><td>R$ 1.226,68</td><td>R$ 676,90</td><td>35,6%</td><td>R$ 11,59</td><td>1.256</td><td>65,8h</td><td>R$ 102,22</td><td>R$ 18,65</td><td>R$ 0,98</td></tr>
+          <tr><td>Fev 2024</td><td>368</td><td>23</td><td>16,00</td><td>R$ 4.559,51</td><td>R$ 2.894,38</td><td>R$ 1.665,13</td><td>36,5%</td><td>R$ 12,67</td><td>2.910</td><td>132,6h</td><td>R$ 125,84</td><td>R$ 21,82</td><td>R$ 0,99</td></tr>
+          <tr><td>Mar 2024</td><td>363</td><td>22</td><td>16,50</td><td>R$ 4.509,33</td><td>R$ 2.821,55</td><td>R$ 1.687,78</td><td>37,4%</td><td>R$ 12,44</td><td>2.772</td><td>134,8h</td><td>R$ 128,25</td><td>R$ 20,93</td><td>R$ 1,02</td></tr>
+          <tr><td>Abr 2024</td><td>373</td><td>26</td><td>14,35</td><td>R$ 4.310,84</td><td>R$ 2.881,17</td><td>R$ 1.429,67</td><td>33,2%</td><td>R$ 11,63</td><td>2.391</td><td>128,7h</td><td>R$ 110,81</td><td>R$ 22,39</td><td>R$ 1,21</td></tr>
+          <tr><td>Mai 2024</td><td>362</td><td>25</td><td>14,48</td><td>R$ 4.682,06</td><td>R$ 3.140,82</td><td>R$ 1.541,24</td><td>32,9%</td><td>R$ 12,90</td><td>2.601</td><td>134,1h</td><td>R$ 125,63</td><td>R$ 23,41</td><td>R$ 1,21</td></tr>
+          <tr><td>Jun 2024</td><td>332</td><td>24</td><td>13,83</td><td>R$ 4.058,03</td><td>R$ 2.728,65</td><td>R$ 1.329,38</td><td>32,8%</td><td>R$ 12,29</td><td>2.327</td><td>120,2h</td><td>R$ 113,69</td><td>R$ 22,70</td><td>R$ 1,17</td></tr>
+          <tr><td>Jul 2024</td><td>226</td><td>19</td><td>11,89</td><td class="num-neg">R$ 2.575,89</td><td class="num-neg">R$ 1.620,99</td><td>R$ 954,90</td><td class="num-neg">37,1%</td><td class="num-neg">R$ 11,36</td><td>1.581</td><td>76,1h</td><td class="num-neg">R$ 85,32</td><td class="num-neg">R$ 21,31</td><td>R$ 1,03</td></tr>
+          <tr><td>Ago 2024</td><td>298</td><td>23</td><td>12,96</td><td>R$ 3.403,93</td><td>R$ 2.253,15</td><td>R$ 1.150,78</td><td>33,8%</td><td>R$ 12,03</td><td>2.096</td><td>101,9h</td><td>R$ 97,96</td><td>R$ 22,10</td><td>R$ 1,07</td></tr>
+          <tr><td>Set 2024</td><td>379</td><td>26</td><td>14,58</td><td>R$ 4.783,77</td><td>R$ 3.084,50</td><td>R$ 1.699,27</td><td>35,5%</td><td>R$ 13,01</td><td>2.787</td><td>127,0h</td><td>R$ 118,63</td><td>R$ 24,29</td><td>R$ 1,11</td></tr>
+          <tr style="background:rgba(232,197,71,0.07)"><td><strong>Out 2024 ★</strong></td><td><strong>401</strong></td><td>29</td><td>13,83</td><td class="num-pos"><strong>R$ 5.070,47</strong></td><td class="num-pos">R$ 3.253,64</td><td>R$ 1.816,83</td><td>35,8%</td><td>R$ 12,51</td><td>2.947</td><td>138,2h</td><td>R$ 112,19</td><td>R$ 23,54</td><td>R$ 1,10</td></tr>
+          <tr><td>Nov 2024</td><td>267</td><td>22</td><td>12,14</td><td>R$ 3.382,37</td><td>R$ 2.171,60</td><td>R$ 1.210,77</td><td>35,8%</td><td>R$ 12,89</td><td>1.926</td><td>97,7h</td><td>R$ 98,71</td><td>R$ 22,23</td><td>R$ 1,13</td></tr>
+          <tr><td>Dez 2024</td><td>284</td><td>22</td><td>12,91</td><td>R$ 4.201,59</td><td>R$ 2.848,75</td><td>R$ 1.352,84</td><td>32,2%</td><td class="num-pos">R$ 14,65</td><td>2.196</td><td>102,5h</td><td>R$ 129,49</td><td class="num-pos">R$ 27,79</td><td>R$ 1,30</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 2 — PERFORMANCE OPERACIONAL
+  ═══════════════════════════════════════ -->
+  <section class="section" id="performance">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <div>
+        <div class="section-title">Performance Operacional</div>
+        <div class="section-sub">Query 2 · KM, horas e eficiência por mês</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>KM Total</th>
+            <th>Horas Total</th>
+            <th>KM/Dia</th>
+            <th>H/Dia</th>
+            <th>Autonomia (km/L)</th>
+            <th>R$/KM</th>
+            <th>R$/Hora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Jan 2024</td><td>1.256</td><td>65,8h</td><td>104,7</td><td>5,48</td><td>9,83</td><td>R$ 1,59</td><td>R$ 29,15</td></tr>
+          <tr><td>Fev 2024</td><td>2.910</td><td>132,6h</td><td>126,5</td><td>5,77</td><td>9,81</td><td>R$ 1,58</td><td>R$ 34,42</td></tr>
+          <tr><td>Mar 2024</td><td>2.772</td><td>134,8h</td><td>126,0</td><td>6,13</td><td>10,09</td><td>R$ 1,63</td><td>R$ 33,14</td></tr>
+          <tr><td>Abr 2024</td><td>2.391</td><td>128,7h</td><td>92,0</td><td>4,95</td><td>10,17</td><td>R$ 1,81</td><td>R$ 33,54</td></tr>
+          <tr><td>Mai 2024</td><td>2.601</td><td>134,1h</td><td>104,0</td><td>5,37</td><td>10,25</td><td>R$ 1,78</td><td>R$ 34,43</td></tr>
+          <tr><td>Jun 2024</td><td>2.327</td><td>120,2h</td><td>97,0</td><td>5,01</td><td>9,15</td><td>R$ 1,75</td><td>R$ 33,94</td></tr>
+          <tr><td>Jul 2024</td><td>1.581</td><td>76,1h</td><td>83,2</td><td>4,00</td><td>9,74</td><td>R$ 1,75</td><td>R$ 33,14</td></tr>
+          <tr><td>Ago 2024</td><td>2.096</td><td>101,9h</td><td>91,1</td><td>4,43</td><td>9,17</td><td>R$ 1,64</td><td>R$ 33,07</td></tr>
+          <tr><td>Set 2024</td><td>2.787</td><td>127,0h</td><td>107,2</td><td>4,88</td><td>10,08</td><td>R$ 1,74</td><td class="num-pos">R$ 37,70</td></tr>
+          <tr style="background:rgba(232,197,71,0.07)"><td><strong>Out 2024 ★</strong></td><td>2.947</td><td>138,2h</td><td>101,6</td><td>4,77</td><td>10,00</td><td>R$ 1,72</td><td>R$ 36,22</td></tr>
+          <tr><td>Nov 2024</td><td>1.926</td><td>97,7h</td><td>87,5</td><td>4,44</td><td>9,77</td><td>R$ 1,79</td><td>R$ 34,52</td></tr>
+          <tr><td>Dez 2024</td><td>2.196</td><td>102,5h</td><td>99,8</td><td>4,66</td><td>10,00</td><td class="num-pos">R$ 1,85</td><td class="num-pos">R$ 40,05</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent2);font-size:12px;color:var(--text-dim)">
+      💡 <strong style="color:var(--text)">Destaque Dezembro:</strong> Apesar de menos dias (22) e menos corridas (284), dezembro teve o melhor R$/hora do ano (R$ 40,05) e o maior ticket médio (R$ 14,65) — indicando corridas mais longas e de maior valor.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 3 — RANKING DE MESES
+  ═══════════════════════════════════════ -->
+  <section class="section" id="ranking">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <div>
+        <div class="section-title">Ranking de Meses por Receita</div>
+        <div class="section-sub">Query 6 · Identificação de sazonalidade</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Mês</th>
+            <th>Receita Bruta</th>
+            <th>Corridas</th>
+            <th>KM Total</th>
+            <th>Rank Corridas</th>
+            <th>% Receita Total</th>
+            <th>Participação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(232,197,71,0.07)"><td><strong>#1</strong></td><td><strong>Out/24</strong></td><td class="num-pos"><strong>R$ 5.070,47</strong></td><td>401</td><td>2.947</td><td>#1</td><td>10,69%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:100%"></div></div><span>10,7%</span></div></td></tr>
+          <tr><td>#2</td><td>Set/24</td><td>R$ 4.783,77</td><td>379</td><td>2.787</td><td>#2</td><td>10,08%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:94%"></div></div><span>10,1%</span></div></td></tr>
+          <tr><td>#3</td><td>Mai/24</td><td>R$ 4.682,06</td><td>362</td><td>2.601</td><td>#6</td><td>9,87%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:92%"></div></div><span>9,9%</span></div></td></tr>
+          <tr><td>#4</td><td>Fev/24</td><td>R$ 4.559,51</td><td>368</td><td>2.910</td><td>#4</td><td>9,61%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:90%"></div></div><span>9,6%</span></div></td></tr>
+          <tr><td>#5</td><td>Mar/24</td><td>R$ 4.509,33</td><td>363</td><td>2.772</td><td>#5</td><td>9,51%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:89%"></div></div><span>9,5%</span></div></td></tr>
+          <tr><td>#6</td><td>Abr/24</td><td>R$ 4.310,84</td><td>373</td><td>2.391</td><td>#3</td><td>9,09%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:85%"></div></div><span>9,1%</span></div></td></tr>
+          <tr><td>#7</td><td>Dez/24</td><td>R$ 4.201,59</td><td>284</td><td>2.196</td><td>#9</td><td>8,86%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:83%"></div></div><span>8,9%</span></div></td></tr>
+          <tr><td>#8</td><td>Jun/24</td><td>R$ 4.058,03</td><td>332</td><td>2.327</td><td>#7</td><td>8,55%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:80%"></div></div><span>8,5%</span></div></td></tr>
+          <tr><td>#9</td><td>Ago/24</td><td>R$ 3.403,93</td><td>298</td><td>2.096</td><td>#8</td><td>7,18%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:67%"></div></div><span>7,2%</span></div></td></tr>
+          <tr><td>#10</td><td>Nov/24</td><td>R$ 3.382,37</td><td>267</td><td>1.926</td><td>#10</td><td>7,13%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:67%"></div></div><span>7,1%</span></div></td></tr>
+          <tr><td>#11</td><td>Jul/24</td><td class="num-neg">R$ 2.575,89</td><td class="num-neg">226</td><td>1.581</td><td>#11</td><td class="num-neg">5,43%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-red" style="width:51%"></div></div><span>5,4%</span></div></td></tr>
+          <tr><td>#12</td><td>Jan/24</td><td class="num-neg">R$ 1.903,58</td><td class="num-neg">170</td><td>1.256</td><td>#12</td><td class="num-neg">4,01%</td><td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-red" style="width:37%"></div></div><span>4,0%</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent3);font-size:12px;color:var(--text-dim)">
+      ⚠️ <strong style="color:var(--text)">Sazonalidade clara:</strong> Jul e Jan respondem juntos por apenas 9,4% da receita anual. O padrão sugere férias escolares de julho + início de ano fraco (jan = apenas 12 dias). Os meses de set–out e fev–mar são os mais fortes.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 4 — CRESCIMENTO MoM
+  ═══════════════════════════════════════ -->
+  <section class="section" id="mom">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <div>
+        <div class="section-title">Crescimento Mês a Mês (MoM)</div>
+        <div class="section-sub">Query 5 · Variação percentual de receita e corridas</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Corridas</th>
+            <th>Corridas Mês Ant.</th>
+            <th>Δ Corridas %</th>
+            <th>Receita Bruta</th>
+            <th>Receita Mês Ant.</th>
+            <th>Δ Receita %</th>
+            <th>KM Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Jan 2024</td><td>170</td><td>—</td><td>—</td><td>R$ 1.903,58</td><td>—</td><td>—</td><td>1.256</td></tr>
+          <tr><td>Fev 2024</td><td>368</td><td>170</td><td class="num-pos">+116,5%</td><td>R$ 4.559,51</td><td>R$ 1.903,58</td><td class="num-pos">+139,5%</td><td>2.910</td></tr>
+          <tr><td>Mar 2024</td><td>363</td><td>368</td><td class="num-neg">-1,4%</td><td>R$ 4.509,33</td><td>R$ 4.559,51</td><td class="num-neg">-1,1%</td><td>2.772</td></tr>
+          <tr><td>Abr 2024</td><td>373</td><td>363</td><td class="num-pos">+2,8%</td><td>R$ 4.310,84</td><td>R$ 4.509,33</td><td class="num-neg">-4,4%</td><td>2.391</td></tr>
+          <tr><td>Mai 2024</td><td>362</td><td>373</td><td class="num-neg">-3,0%</td><td>R$ 4.682,06</td><td>R$ 4.310,84</td><td class="num-pos">+8,6%</td><td>2.601</td></tr>
+          <tr><td>Jun 2024</td><td>332</td><td>362</td><td class="num-neg">-8,3%</td><td>R$ 4.058,03</td><td>R$ 4.682,06</td><td class="num-neg">-13,3%</td><td>2.327</td></tr>
+          <tr style="background:rgba(194,91,86,0.07)"><td>Jul 2024</td><td class="num-neg">226</td><td>332</td><td class="num-neg"><strong>-31,9%</strong></td><td class="num-neg">R$ 2.575,89</td><td>R$ 4.058,03</td><td class="num-neg"><strong>-36,5%</strong></td><td>1.581</td></tr>
+          <tr><td>Ago 2024</td><td>298</td><td>226</td><td class="num-pos">+31,9%</td><td>R$ 3.403,93</td><td>R$ 2.575,89</td><td class="num-pos">+32,2%</td><td>2.096</td></tr>
+          <tr><td>Set 2024</td><td>379</td><td>298</td><td class="num-pos">+27,2%</td><td>R$ 4.783,77</td><td>R$ 3.403,93</td><td class="num-pos">+40,5%</td><td>2.787</td></tr>
+          <tr><td>Out 2024</td><td>401</td><td>379</td><td class="num-pos">+5,8%</td><td>R$ 5.070,47</td><td>R$ 4.783,77</td><td class="num-pos">+6,0%</td><td>2.947</td></tr>
+          <tr style="background:rgba(194,91,86,0.07)"><td>Nov 2024</td><td class="num-neg">267</td><td>401</td><td class="num-neg"><strong>-33,4%</strong></td><td class="num-neg">R$ 3.382,37</td><td>R$ 5.070,47</td><td class="num-neg"><strong>-33,3%</strong></td><td>1.926</td></tr>
+          <tr><td>Dez 2024</td><td>284</td><td>267</td><td class="num-pos">+6,4%</td><td>R$ 4.201,59</td><td>R$ 3.382,37</td><td class="num-pos">+24,2%</td><td>2.196</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent3);font-size:12px;color:var(--text-dim)">
+      ⚠️ <strong style="color:var(--text)">Dois choques negativos no ano:</strong> Jul (-36,5%) e Nov (-33,3%) foram as maiores quedas. Julho é clássico (férias), mas novembro merece investigação — possível comportamento pessoal (menos dias trabalhados: 22) ou evento externo.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 5 — ANÁLISE POR DIA DA SEMANA
+  ═══════════════════════════════════════ -->
+  <section class="section" id="diasemana">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <div>
+        <div class="section-title">Performance por Dia da Semana</div>
+        <div class="section-sub">Insight 3 · Eficiência e ganho/hora por dia</div>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns:repeat(7,1fr);margin-bottom:24px">
+      <div class="stat-card">
+        <div class="stat-label">Domingo <span style="color:var(--accent);font-size:9px">★ #1</span></div>
+        <div class="stat-value accent">R$42,71</div>
+        <div class="stat-note">/hora · 17 dias · 264 corridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sábado <span style="color:var(--accent2);font-size:9px">#2</span></div>
+        <div class="stat-value blue">R$37,28</div>
+        <div class="stat-note">/hora · 29 dias · 363 corridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sexta-feira #3</div>
+        <div class="stat-value">R$35,08</div>
+        <div class="stat-note">/hora · 45 dias · 667 corridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Terça-feira #4</div>
+        <div class="stat-value">R$33,98</div>
+        <div class="stat-note">/hora · 47 dias · 655 corridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Quinta-feira #5</div>
+        <div class="stat-value">R$33,89</div>
+        <div class="stat-note">/hora · 48 dias · 705 corridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Quarta-feira #6</div>
+        <div class="stat-value">R$33,20</div>
+        <div class="stat-note">/hora · 47 dias · 645 corridas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Segunda-feira #7</div>
+        <div class="stat-value red">R$32,74</div>
+        <div class="stat-note">/hora · 40 dias · 524 corridas</div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dia da Semana</th>
+            <th>Ranking Efic.</th>
+            <th>Dias Trab.</th>
+            <th>Corridas</th>
+            <th>Receita Total</th>
+            <th>Receita Média/Dia</th>
+            <th>Ganho/Hora</th>
+            <th>Ticket Médio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(232,197,71,0.07)"><td><strong>Domingo</strong></td><td class="num-pos"><strong>#1</strong></td><td>17</td><td>264</td><td>R$ 3.708,65</td><td class="num-pos">R$ 218,16</td><td class="num-pos"><strong>R$ 42,71</strong></td><td class="num-pos">R$ 13,96</td></tr>
+          <tr><td>Sábado</td><td class="num-pos">#2</td><td>29</td><td>363</td><td>R$ 4.909,52</td><td>R$ 169,29</td><td>R$ 37,28</td><td>R$ 13,65</td></tr>
+          <tr><td>Sexta-feira</td><td>#3</td><td>45</td><td>667</td><td>R$ 8.458,34</td><td>R$ 187,96</td><td>R$ 35,08</td><td>R$ 13,15</td></tr>
+          <tr><td>Terça-feira</td><td>#4</td><td>47</td><td>655</td><td>R$ 7.883,97</td><td>R$ 167,74</td><td>R$ 33,98</td><td>R$ 12,34</td></tr>
+          <tr><td>Quinta-feira</td><td>#5</td><td>48</td><td>705</td><td>R$ 8.666,81</td><td>R$ 180,56</td><td>R$ 33,89</td><td>R$ 12,36</td></tr>
+          <tr><td>Quarta-feira</td><td>#6</td><td>47</td><td>645</td><td>R$ 7.631,65</td><td>R$ 162,38</td><td>R$ 33,20</td><td>R$ 11,91</td></tr>
+          <tr style="background:rgba(194,91,86,0.05)"><td>Segunda-feira</td><td class="num-neg">#7</td><td>40</td><td>524</td><td>R$ 6.182,43</td><td class="num-neg">R$ 154,56</td><td class="num-neg">R$ 32,74</td><td class="num-neg">R$ 11,65</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent4);font-size:12px;color:var(--text-dim)">
+      💡 <strong style="color:var(--text)">Insight crítico:</strong> Domingo tem o melhor R$/hora (R$42,71) mas foi trabalhado apenas 17 vezes no ano — o dia mais raro. A Sexta-feira tem a maior receita total (R$8.458) mas com 45 dias trabalhados. Trabalhar mais domingos e sábados pode ser a principal alavanca de eficiência.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 6 — TOP/BOTTOM 3 MESES
+  ═══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <div>
+        <div class="section-title">Top 3 vs Bottom 3 Meses</div>
+        <div class="section-sub">Insight 1 · Padrões dos melhores e piores meses</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Mês</th>
+            <th>Receita</th>
+            <th>Corridas</th>
+            <th>Dias Trab.</th>
+            <th>Corridas/Dia</th>
+            <th>Receita/Dia</th>
+            <th>Ticket Médio</th>
+            <th>KM Médio/Corrida</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(78,163,165,0.07)"><td><span class="badge badge-top">TOP 3</span></td><td><strong>Out/24</strong></td><td class="num-pos">R$ 5.070,47</td><td>401</td><td>29</td><td>13,83</td><td>R$ 174,84</td><td>R$ 12,51</td><td>7,35 km</td></tr>
+          <tr style="background:rgba(78,163,165,0.07)"><td><span class="badge badge-top">TOP 3</span></td><td><strong>Set/24</strong></td><td class="num-pos">R$ 4.783,77</td><td>379</td><td>26</td><td>14,58</td><td>R$ 183,99</td><td>R$ 13,01</td><td>7,35 km</td></tr>
+          <tr style="background:rgba(78,163,165,0.07)"><td><span class="badge badge-top">TOP 3</span></td><td><strong>Mai/24</strong></td><td class="num-pos">R$ 4.682,06</td><td>362</td><td>25</td><td>14,48</td><td>R$ 187,28</td><td>R$ 12,90</td><td>7,19 km</td></tr>
+          <tr><td colspan="9" style="padding:4px"></td></tr>
+          <tr style="background:rgba(194,91,86,0.05)"><td><span class="badge badge-bot">BOT 3</span></td><td>Nov/24</td><td class="num-neg">R$ 3.382,37</td><td>267</td><td>22</td><td>12,14</td><td>R$ 153,74</td><td>R$ 12,89</td><td>7,21 km</td></tr>
+          <tr style="background:rgba(194,91,86,0.05)"><td><span class="badge badge-bot">BOT 3</span></td><td>Jul/24</td><td class="num-neg">R$ 2.575,89</td><td>226</td><td>19</td><td>11,89</td><td>R$ 135,57</td><td>R$ 11,36</td><td>7,00 km</td></tr>
+          <tr style="background:rgba(194,91,86,0.05)"><td><span class="badge badge-bot">BOT 3</span></td><td>Jan/24</td><td class="num-neg">R$ 1.903,58</td><td>170</td><td>12</td><td>14,17</td><td>R$ 158,63</td><td>R$ 11,59</td><td>7,39 km</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent2);font-size:12px;color:var(--text-dim)">
+      💡 <strong style="color:var(--text)">O que diferencia Top de Bottom:</strong> A KM média por corrida é quase idêntica (~7,2 km). O que muda é <strong style="color:var(--text)">corridas/dia</strong> e <strong style="color:var(--text)">ticket médio</strong>. Os meses TOP têm ~14,5 corridas/dia vs ~12,1 no bottom. Janeiro tem baixa receita por menor nº de dias (12), não por baixa produtividade diária.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 7 — SWEET SPOT DE DISTÂNCIA
+  ═══════════════════════════════════════ -->
+  <section class="section" id="distancia">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <div>
+        <div class="section-title">Sweet Spot de Distância</div>
+        <div class="section-sub">Insight 2 · Melhor relação valor × km percorrido</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Faixa de Distância</th>
+            <th>Corridas</th>
+            <th>Valor Médio</th>
+            <th>KM Médio</th>
+            <th>Tempo Médio</th>
+            <th>R$/KM</th>
+            <th>R$/Hora</th>
+            <th>Receita Total</th>
+            <th>% Receita</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Curta (&lt;5km)</td><td>113</td><td>R$ 9,37</td><td>4,31 km</td><td>16,3 min</td><td class="num-pos"><strong>R$ 2,18</strong></td><td class="num-pos">R$ 35,24</td><td>R$ 1.068,34</td><td>2,3%</td></tr>
+          <tr style="background:rgba(232,197,71,0.07)"><td><strong>2. Média (5–10km) ★</strong></td><td><strong>3.614</strong></td><td>R$ 12,53</td><td>7,36 km</td><td>21,8 min</td><td>R$ 1,72</td><td>R$ 34,72</td><td class="num-pos"><strong>R$ 44.861,47</strong></td><td class="num-pos"><strong>94,6%</strong></td></tr>
+          <tr><td>3. Longa (10–20km)</td><td>96</td><td class="num-pos">R$ 15,64</td><td>11,52 km</td><td>28,5 min</td><td>R$ 1,38</td><td>R$ 34,26</td><td>R$ 1.511,56</td><td>3,2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="padding:20px 24px;background:var(--panel);border:1px solid var(--border)">
+        <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px">Corridas por Faixa</div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Média (5–10km)</span><span style="color:var(--accent)">94,6%</span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-yellow" style="width:94.6%"></div></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Longa (10–20km)</span><span>3,2%</span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-blue" style="width:3.2%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Curta (&lt;5km)</span><span>2,3%</span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-red" style="width:2.3%"></div></div>
+        </div>
+      </div>
+      <div style="padding:20px 24px;background:var(--panel);border:1px solid var(--border)">
+        <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px">Receita/KM por Faixa</div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Curta (&lt;5km)</span><span style="color:var(--accent4)">R$ 2,18/km ★</span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-green" style="width:100%"></div></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Média (5–10km)</span><span>R$ 1,72/km</span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-yellow" style="width:79%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Longa (10–20km)</span><span class="num-neg">R$ 1,38/km</span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-red" style="width:63%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent4);font-size:12px;color:var(--text-dim)">
+      💡 <strong style="color:var(--text)">Paradoxo da distância:</strong> Corridas curtas têm o melhor R$/km (R$2,18), mas o R$/hora das três faixas é quase idêntico (~R$34–35/h). O volume esmagador está nas corridas de 5–10km. Corridas longas têm o pior R$/km e consomem mais combustível — evitá-las pode ser estratégico.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 8 — ANÁLISE DE PARETO
+  ═══════════════════════════════════════ -->
+  <section class="section" id="pareto">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <div>
+        <div class="section-title">Análise de Pareto (80/20)</div>
+        <div class="section-sub">Insight 7 · Quais dias geram 80% da receita?</div>
+      </div>
+    </div>
+    <div style="max-width:600px">
+      <div class="pareto-row" style="border-bottom:1px solid var(--accent);padding-bottom:8px;margin-bottom:4px">
+        <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent)">Dia</div>
+        <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent)">Receita</div>
+        <div class="pareto-pct" style="color:var(--accent)">%</div>
+        <div class="pareto-acum" style="color:var(--accent)">Acum.</div>
+        <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent)">Categoria</div>
+      </div>
+      <div class="pareto-row">
+        <div class="pareto-day">Quinta-feira</div>
+        <div><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:100%"></div></div><span style="font-size:11px">R$8.666</span></div></div>
+        <div class="pareto-pct">18,3%</div>
+        <div class="pareto-acum">18,3%</div>
+        <div><span class="badge badge-top">Top 80%</span></div>
+      </div>
+      <div class="pareto-row">
+        <div class="pareto-day">Sexta-feira</div>
+        <div><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:97.6%"></div></div><span style="font-size:11px">R$8.458</span></div></div>
+        <div class="pareto-pct">17,8%</div>
+        <div class="pareto-acum">36,1%</div>
+        <div><span class="badge badge-top">Top 80%</span></div>
+      </div>
+      <div class="pareto-row">
+        <div class="pareto-day">Terça-feira</div>
+        <div><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:91%"></div></div><span style="font-size:11px">R$7.884</span></div></div>
+        <div class="pareto-pct">16,6%</div>
+        <div class="pareto-acum">52,7%</div>
+        <div><span class="badge badge-top">Top 80%</span></div>
+      </div>
+      <div class="pareto-row">
+        <div class="pareto-day">Quarta-feira</div>
+        <div><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-yellow" style="width:88%"></div></div><span style="font-size:11px">R$7.632</span></div></div>
+        <div class="pareto-pct">16,1%</div>
+        <div class="pareto-acum">68,8%</div>
+        <div><span class="badge badge-top">Top 80%</span></div>
+      </div>
+      <div class="pareto-row">
+        <div class="pareto-day">Sábado</div>
+        <div><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-blue" style="width:56.6%"></div></div><span style="font-size:11px">R$4.910</span></div></div>
+        <div class="pareto-pct">10,4%</div>
+        <div class="pareto-acum">79,2%</div>
+        <div><span class="badge badge-top">Top 80%</span></div>
+      </div>
+      <div class="pareto-row">
+        <div class="pareto-day">Segunda-feira</div>
+        <div><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-red" style="width:71.3%"></div></div><span style="font-size:11px">R$6.182</span></div></div>
+        <div class="pareto-pct">13,0%</div>
+        <div class="pareto-acum">92,2%</div>
+        <div><span class="badge badge-bot">Bottom 20%</span></div>
+      </div>
+      <div class="pareto-row">
+        <div class="pareto-day">Domingo</div>
+        <div><div class="bar-wrap"><div class="bar-track"><div class="bar-fill bar-red" style="width:42.8%"></div></div><span style="font-size:11px">R$3.709</span></div></div>
+        <div class="pareto-pct">7,8%</div>
+        <div class="pareto-acum">100%</div>
+        <div><span class="badge badge-bot">Bottom 20%</span></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent);font-size:12px;color:var(--text-dim)">
+      💡 <strong style="color:var(--text)">Pareto na prática:</strong> Qui + Sex + Ter + Qua + Sáb = 79,2% da receita total. São os 5 dias que sustentam o negócio. Mas atenção: quando cruzado com R$/hora, o domingo é o campeão de eficiência — aparece no bottom 20% de receita total apenas porque foi trabalhado menos vezes (17 dias vs 48 da quinta).
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 9 — RISCO FINANCEIRO
+  ═══════════════════════════════════════ -->
+  <section class="section" id="risco">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <div>
+        <div class="section-title">Volatilidade e Risco Financeiro</div>
+        <div class="section-sub">Insight 5 · Estabilidade da receita mensal</div>
+      </div>
+    </div>
+    <div class="risk-box">
+      <div>
+        <div class="risk-item-label">Receita Média Mensal</div>
+        <div class="risk-item-val" style="color:var(--accent)">R$ 3.953</div>
+      </div>
+      <div>
+        <div class="risk-item-label">Desvio Padrão</div>
+        <div class="risk-item-val">R$ 956,90</div>
+      </div>
+      <div>
+        <div class="risk-item-label">Coef. de Variação</div>
+        <div class="risk-item-val" style="color:var(--accent)">24,2%</div>
+      </div>
+      <div>
+        <div class="risk-item-label">Pior Mês</div>
+        <div class="risk-item-val" style="color:var(--accent3)">R$ 1.903</div>
+        <div style="font-size:11px;color:var(--text-dim)">Janeiro/24</div>
+      </div>
+      <div>
+        <div class="risk-item-label">Melhor Mês</div>
+        <div class="risk-item-val" style="color:var(--accent4)">R$ 5.070</div>
+        <div style="font-size:11px;color:var(--text-dim)">Outubro/24</div>
+      </div>
+      <div>
+        <div class="risk-item-label">Amplitude</div>
+        <div class="risk-item-val">R$ 3.167</div>
+        <div style="font-size:11px;color:var(--text-dim)">80,1% da média</div>
+      </div>
+      <div>
+        <div class="risk-item-label">Nível de Risco</div>
+        <div style="font-size:18px;font-family:'Bebas Neue';color:var(--accent);margin-top:6px">MÉDIO RISCO</div>
+        <div style="font-size:11px;color:var(--text-dim)">Alguma variação</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent);font-size:12px;color:var(--text-dim)">
+      💡 <strong style="color:var(--text)">Interpretação:</strong> CV de 24,2% indica risco médio — fronteira com o alto risco (30%). A amplitude de R$3.167 entre o pior e melhor mês representa 80% da receita média. <strong style="color:var(--text)">Recomendação:</strong> manter reserva de 2–3 meses (R$8–12k) para cobrir os meses fracos sem comprometer compromisos fixos.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 10 — SIMULAÇÃO WHAT-IF
+  ═══════════════════════════════════════ -->
+  <section class="section" id="whatif">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <div>
+        <div class="section-title">Simulação What-If</div>
+        <div class="section-sub">Insight 6 · Potencial de melhoria de receita</div>
+      </div>
+    </div>
+    <div>
+      <div class="whatif-row head">
+        <div>Cenário</div>
+        <div class="whatif-val">Receita Anual</div>
+        <div class="whatif-val">Receita Mensal</div>
+        <div class="whatif-val">Corridas</div>
+        <div class="whatif-val">Ticket Médio</div>
+      </div>
+      <div class="whatif-row atual">
+        <div class="whatif-scenario"><strong>Cenário Atual</strong> <span style="font-size:10px;color:var(--text-dim)">(base)</span></div>
+        <div class="whatif-val">R$ 47.441,37</div>
+        <div class="whatif-val">R$ 3.953,45</div>
+        <div class="whatif-val">3.823</div>
+        <div class="whatif-val">R$ 12,54</div>
+      </div>
+      <div class="whatif-row">
+        <div class="whatif-scenario">🎯 Aumentar ticket médio em 10%</div>
+        <div class="whatif-val"><span class="num-pos">R$ 52.185,51</span><br><span class="delta">+R$4.744 / +10%</span></div>
+        <div class="whatif-val">R$ 4.348,79</div>
+        <div class="whatif-val">3.823</div>
+        <div class="whatif-val" style="color:var(--accent4)">R$ 13,80</div>
+      </div>
+      <div class="whatif-row">
+        <div class="whatif-scenario">🚗 Fazer +20% de corridas/mês</div>
+        <div class="whatif-val"><span class="num-pos">R$ 56.929,64</span><br><span class="delta">+R$9.488 / +20%</span></div>
+        <div class="whatif-val">R$ 4.744,14</div>
+        <div class="whatif-val" style="color:var(--accent4)">4.588</div>
+        <div class="whatif-val">R$ 12,54</div>
+      </div>
+      <div class="whatif-row">
+        <div class="whatif-scenario">📅 Trabalhar +1 dia/semana (todos os dias do ano)</div>
+        <div class="whatif-val"><span class="num-pos">R$ 63.428,92</span><br><span class="delta">+R$15.988 / +33,7%</span></div>
+        <div class="whatif-val">R$ 5.285,74</div>
+        <div class="whatif-val" style="color:var(--accent4)">5.111</div>
+        <div class="whatif-val">R$ 12,54</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent2);font-size:12px;color:var(--text-dim)">
+      💡 <strong style="color:var(--text)">Maior alavanca:</strong> Trabalhar mais dias (+1 dia/semana) projetaria receita para R$63k/ano (+33,7%). Combinando ticket médio +10% com +20% de corridas = +R$14k/ano. A eficiência operacional por hora já é boa — o principal gap é <strong style="color:var(--text)">volume de horas/dias trabalhados</strong>.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 11 — DIAS RUINS (CUSTO DE OPORTUNIDADE)
+  ═══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <div>
+        <div class="section-title">Dias Abaixo do Esperado</div>
+        <div class="section-sub">Insight 4 · Top 10 piores dias (receita abaixo do P25)</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Dia da Semana</th>
+            <th>Corridas</th>
+            <th>Receita</th>
+            <th>KM Rodados</th>
+            <th>Horas</th>
+            <th>Receita Média Geral</th>
+            <th>Diferença da Média</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>15/07/2024</td><td>Segunda</td><td>3</td><td class="num-neg">R$ 21,75</td><td>20</td><td>1,1h</td><td>R$ 173,78</td><td class="num-neg">-R$ 152,03</td><td><span class="badge badge-bad">Abaixo do P25</span></td></tr>
+          <tr><td>26/06/2024</td><td>Quarta</td><td>4</td><td class="num-neg">R$ 27,16</td><td>12</td><td>0,8h</td><td>R$ 173,78</td><td class="num-neg">-R$ 146,62</td><td><span class="badge badge-bad">Abaixo do P25</span></td></tr>
+          <tr><td>04/11/2024</td><td>Segunda</td><td>4</td><td class="num-neg">R$ 32,13</td><td>16</td><td>1,2h</td><td>R$ 173,78</td><td class="num-neg">-R$ 141,65</td><td><span class="badge badge-bad">Abaixo do P25</span></td></tr>
+          <tr><td>08/04/2024</td><td>Segunda</td><td>3</td><td class="num-neg">R$ 33,71</td><td>17</td><td>1,0h</td><td>R$ 173,78</td><td class="num-neg">-R$ 140,07</td><td><span class="badge badge-bad">Abaixo do P25</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;padding:16px 20px;background:var(--panel);border-left:3px solid var(--accent3);font-size:12px;color:var(--text-dim)">
+      ⚠️ <strong style="color:var(--text)">Padrão dos dias ruins:</strong> Segunda-feira aparece em 3 dos 4 piores dias. Todos têm em comum: poucas corridas (3–4), poucos km (12–20) e poucas horas trabalhadas — sugerindo que nesses dias o motorista desistiu cedo. O problema não é o dia, é a <strong style="color:var(--text)">persistência</strong>.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SEÇÃO 12 — CONCLUSÕES ESTRATÉGICAS
+  ═══════════════════════════════════════ -->
+  <section class="section" id="insights">
+    <div class="section-header">
+      <span class="section-num">12</span>
+      <div>
+        <div class="section-title">Conclusões e Recomendações</div>
+        <div class="section-sub">Síntese analítica · Ações acionáveis</div>
+      </div>
+    </div>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="insight-tag">🏆 Achado #1 · Sazonalidade</div>
+        <div class="insight-title">Set–Out são os meses de ouro</div>
+        <div class="insight-num">R$9.854</div>
+        <div class="insight-body">Set e Out juntos geraram <strong>R$9.854</strong> — 20,8% de toda a receita anual em apenas 2 meses. Fev–Mai também são fortes. <strong>Jul e Jan são os "vales"</strong>: representam apenas 9,4% da receita. Planejar férias/manutenção do carro nesses meses minimiza perda de oportunidade.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-tag">⚡ Achado #2 · Eficiência por Hora</div>
+        <div class="insight-title">Domingo = dia mais lucrativo</div>
+        <div class="insight-num">R$42,71/h</div>
+        <div class="insight-body">Domingo tem o maior ganho por hora do ano. Foi trabalhado apenas <strong>17 domingos em 2024</strong> — enquanto quinta-feira teve 48 dias. Priorizando domingos e sábados, o mesmo tempo gera <strong>~30% mais receita por hora</strong> que segundas-feiras.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-tag">📏 Achado #3 · Distância Ideal</div>
+        <div class="insight-title">5–10km é o sweet spot</div>
+        <div class="insight-num">94,6%</div>
+        <div class="insight-body">Corridas de <strong>5 a 10km</strong> respondem por 94,6% da receita total. Corridas longas (+10km) têm o pior R$/km (R$1,38 vs R$2,18 das curtas) e consomem mais combustível. <strong>Evitar aceitar corridas muito longas</strong> em horários de pico pode melhorar a eficiência geral.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-tag">💰 Achado #4 · Ticket Médio</div>
+        <div class="insight-title">Dezembro: menos corridas, mais dinheiro</div>
+        <div class="insight-num">R$14,65</div>
+        <div class="insight-body">Dezembro teve o <strong>maior ticket médio do ano</strong> (R$14,65) e o maior R$/hora (R$40,05), com apenas 284 corridas. Isso indica que corridas de dezembro foram mais valorizadas. <strong>Entender o que gera tickets altos</strong> (horário, região, tipo de corrida) é chave para replicar esse padrão.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-tag">📈 Achado #5 · Crescimento</div>
+        <div class="insight-title">Dois choques precisam de explicação</div>
+        <div class="insight-num">-36,5%</div>
+        <div class="insight-body">Julho caiu -36,5% e novembro -33,3%. <strong>Julho</strong> é explicado por férias escolares. <strong>Novembro</strong> merece investigação: apenas 22 dias trabalhados com 267 corridas. Se for comportamental (menos horas/dia), é corrigível. Se for sazonalidade, é previsível.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-tag">🎯 Achado #6 · Simulação</div>
+        <div class="insight-title">Volume é a principal alavanca</div>
+        <div class="insight-num">+33,7%</div>
+        <div class="insight-body">Trabalhar todos os dias do ano projetaria receita para <strong>R$63.428/ano</strong> (+33,7%). Aumentar ticket médio em 10% geraria +R$4.744/ano com o mesmo esforço. <strong>A combinação ideal:</strong> mais dias trabalhados + focar em domingos/sábados + evitar corridas longas.</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /report-body -->
+
+<footer>
+  <div>
+    <strong>Projeto Uber · Análise de KPIs 2024</strong><br>
+    Fonte: <code>UBER.PUBLIC.PROJETO_UBER</code> · Snowflake · Jan–Dez 2024
+  </div>
+  <div style="text-align:right">
+    <strong>273 dias</strong> · <strong>3.823 corridas</strong> · <strong>R$ 47.441 bruto</strong><br>
+    Gerado em 06/04/2026
+  </div>
+</footer>
+
+</body>
+</html>

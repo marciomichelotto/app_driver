@@ -50,7 +50,6 @@ Este projeto estrutura esses dados no Snowflake e constrói uma camada analític
 
 O relatório analítico com todos os módulos, tabelas e conclusões está disponível em:
 
-- [`relatorio_motorista_uber.pdf`](relatorio_motorista_uber.pdf)
 - [`relatorio_motorista_uber.html`](relatorio_motorista_uber.html)
 
 ## Como Usar
